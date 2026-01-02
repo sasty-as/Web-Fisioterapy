@@ -1,0 +1,223 @@
+{% extends 'prodi/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}{{ title }} - Fisioterapi UMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+    
+    .form-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px 10px 0 0;
+        padding: 30px;
+    }
+    
+    .form-body {
+        padding: 30px;
+    }
+    
+    .form-footer {
+        background: #f8f9fa;
+        border-radius: 0 0 10px 10px;
+        padding: 20px 30px;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .preview-image {
+        max-width: 200px;
+        max-height: 150px;
+        object-fit: cover;
+        border-radius: 5px;
+        border: 2px solid #dee2e6;
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="form-container">
+        <!-- Header -->
+        <div class="form-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">{{ title }}</h2>
+                    <p class="mb-0 opacity-75">Program Studi Fisioterapi UMS</p>
+                </div>
+                <a href="{% url 'berita_list' %}" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Kembali
+                </a>
+            </div>
+        </div>
+        
+        <!-- Form Body -->
+        <form method="post" enctype="multipart/form-data" class="form-body">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- Judul -->
+            <div class="mb-4">
+                <label for="{{ form.judul.id_for_label }}" class="form-label fw-bold">
+                    {{ form.judul.label }} *
+                </label>
+                {{ form.judul|add_class:"form-control" }}
+                {% if form.judul.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.judul.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="form-text">{{ form.judul.help_text|default:"" }}</div>
+            </div>
+            
+            <!-- Gambar -->
+            <div class="mb-4">
+                <label for="{{ form.gambar.id_for_label }}" class="form-label fw-bold">
+                    {{ form.gambar.label }}
+                </label>
+                {{ form.gambar|add_class:"form-control" }}
+                
+                <!-- Preview gambar jika sedang edit -->
+                {% if berita and berita.gambar %}
+                <div class="mt-2">
+                    <p class="mb-1">Gambar saat ini:</p>
+                    <img src="{{ berita.gambar.url }}" alt="Preview" class="preview-image">
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="gambar-clear" id="gambar-clear">
+                        <label class="form-check-label text-danger" for="gambar-clear">
+                            Hapus gambar ini
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if form.gambar.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.gambar.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="form-text">{{ form.gambar.help_text|default:"Format: JPG, PNG, GIF. Ukuran maks: 2MB" }}</div>
+            </div>
+            
+            <!-- Status -->
+            <div class="mb-4">
+                <label for="{{ form.status.id_for_label }}" class="form-label fw-bold">
+                    {{ form.status.label }} *
+                </label>
+                {{ form.status|add_class:"form-select" }}
+                {% if form.status.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.status.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="form-text">{{ form.status.help_text }}</div>
+            </div>
+            
+            <!-- Isi Berita -->
+            <div class="mb-4">
+                <label for="{{ form.isi_berita.id_for_label }}" class="form-label fw-bold">
+                    {{ form.isi_berita.label }} *
+                </label>
+                {{ form.isi_berita|add_class:"form-control" }}
+                {% if form.isi_berita.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.isi_berita.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between mt-1">
+                    <div class="form-text">{{ form.isi_berita.help_text|default:"" }}</div>
+                    <div class="form-text">
+                        <span id="char-count">0</span> karakter
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Form Footer -->
+            <div class="form-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'berita_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-2"></i>Batal
+                    </a>
+                    <div>
+                        {% if berita %}
+                        <a href="{% url 'hapus_berita' berita.id %}" 
+                           class="btn btn-danger me-2"
+                           onclick="return confirm('Hapus berita ini?')">
+                            <i class="fas fa-trash me-2"></i>Hapus
+                        </a>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>{{ submit_text }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Hitung karakter untuk isi berita
+    document.addEventListener('DOMContentLoaded', function() {
+        const textarea = document.getElementById('{{ form.isi_berita.id_for_label }}');
+        const charCount = document.getElementById('char-count');
+        
+        function updateCharCount() {
+            charCount.textContent = textarea.value.length;
+        }
+        
+        textarea.addEventListener('input', updateCharCount);
+        updateCharCount(); // Initial count
+        
+        // Preview gambar sebelum upload
+        const imageInput = document.getElementById('{{ form.gambar.id_for_label }}');
+        if (imageInput) {
+            imageInput.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // Hapus preview lama jika ada
+                        const oldPreview = document.querySelector('.image-preview');
+                        if (oldPreview) {
+                            oldPreview.remove();
+                        }
+                        
+                        // Buat preview baru
+                        const preview = document.createElement('img');
+                        preview.src = e.target.result;
+                        preview.className = 'preview-image image-preview mt-2';
+                        preview.alt = 'Preview gambar';
+                        imageInput.parentNode.appendChild(preview);
+                    }
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'prodi/base.html' %}
+{% load static %}
+
+{% block title %}Hapus Berita - Fisioterapi UMS{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-danger text-white py-3">
+                    <h4 class="mb-0 text-center">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Konfirmasi Penghapusan
+                    </h4>
+                </div>
+                
+                <div class="card-body p-4 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-trash-alt fa-4x text-danger mb-3"></i>
+                        <h5 class="text-danger mb-3">Apakah Anda yakin ingin menghapus berita ini?</h5>
+                        
+                        <div class="card border mb-3">
+                            <div class="card-body text-start">
+                                <h6 class="card-title">{{ berita.judul }}</h6>
+                                <p class="card-text text-muted small mb-0">
+                                    <i class="far fa-calendar me-1"></i>
+                                    {{ berita.tanggal_publish|date:"d M Y" }}
+                                </p>
+                                <p class="card-text text-muted small mb-0">
+                                    <i class="fas fa-user me-1"></i>
+                                    {{ berita.penulis.username|default:"Admin" }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Perhatian:</strong> Tindakan ini tidak dapat dibatalkan. Semua data berita akan dihapus permanen.
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{% url 'berita_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Batal
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-2"></i>Ya, Hapus Berita
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer text-center text-muted small py-3">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Data yang telah dihapus tidak dapat dikembalikan
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

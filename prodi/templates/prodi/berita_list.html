@@ -1,0 +1,162 @@
+{% extends 'prodi/base.html' %}
+{% load static %}
+
+{% block title %}Berita - Fisioterapi UMS{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<section class="py-5 bg-primary text-white mt-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="display-5 fw-bold mb-3">Berita & Informasi</h1>
+                <p class="lead mb-0">
+                    Informasi terkini seputar kegiatan dan perkembangan Program Studi Fisioterapi UMS
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end d-flex align-items-center justify-content-lg-end">
+                {% if user.is_authenticated and user.is_staff %}
+                <a href="{% url 'tambah_berita' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-plus me-2"></i>Tambah Berita
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Berita List -->
+<section class="py-5">
+    <div class="container">
+        {% if page_obj %}
+        <div class="row">
+            {% for berita in page_obj %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-0 position-relative">
+
+                    <!-- Status Draft -->
+                    {% if berita.status == 'draft' %}
+                    <span class="badge bg-warning position-absolute top-0 start-0 m-3">
+                        Draft
+                    </span>
+                    {% endif %}
+
+                    <!-- Gambar -->
+                    {% if berita.gambar %}
+                    <img src="{{ berita.gambar.url }}" class="card-img-top"
+                         alt="{{ berita.judul }}" style="height:200px; object-fit:cover;">
+                    {% else %}
+                    <img src="{% static 'images/default-news.jpg' %}" class="card-img-top"
+                         alt="Default" style="height:200px; object-fit:cover;">
+                    {% endif %}
+
+                    <div class="card-body">
+                        <!-- Metadata -->
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>
+                                <i class="far fa-calendar me-1"></i>
+                                {{ berita.tanggal_publish|date:"d M Y" }}
+                            </span>
+                            <span>
+                                <i class="fas fa-user me-1"></i>
+                                {{ berita.penulis|default:"Admin" }}
+                            </span>
+                        </div>
+
+                        <!-- Judul -->
+                        <h5 class="card-title fw-bold">
+                            <a href="{{ berita.get_absolute_url }}" class="text-decoration-none text-dark">
+                                {{ berita.judul }}
+                            </a>
+                        </h5>
+
+                        <!-- Ringkasan -->
+                        <p class="card-text text-muted">
+                            {{ berita.isi_berita|truncatechars:120 }}
+                        </p>
+                    </div>
+
+                    <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+                        <a href="{{ berita.get_absolute_url }}" class="btn btn-outline-primary btn-sm">
+                            Baca Selengkapnya <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+
+                        <!-- Admin Actions -->
+                        {% if user.is_authenticated and user.is_staff %}
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                    type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'edit_berita' berita.id %}">
+                                        <i class="fas fa-edit me-2"></i>Edit
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-danger"
+                                       href="{% url 'hapus_berita' berita.id %}"
+                                       onclick="return confirm('Hapus berita ini?')">
+                                        <i class="fas fa-trash me-2"></i>Hapus
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                        &laquo;
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-2' and num < page_obj.number|add:'2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                        &raquo;
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <!-- Jika tidak ada berita -->
+        <div class="text-center py-5">
+            <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">Belum ada berita</h4>
+            {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'tambah_berita' %}" class="btn btn-primary mt-3">
+                <i class="fas fa-plus me-2"></i>Tambah Berita
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

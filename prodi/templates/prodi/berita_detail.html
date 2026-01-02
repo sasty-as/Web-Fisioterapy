@@ -1,0 +1,21 @@
+{% extends 'prodi/base.html' %}
+{% load static %}
+
+{% block title %}{{ berita.judul }} - Fisioterapi UMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.news-header {
+    background: linear-gradient(
+        rgba(0, 0, 0, 0.7),
+        rgba(0, 0, 0, 0.7)
+    ),
+    url('{% if berita.gambar %}{{ berita.gambar.url }}{% else %}{% static "images/default-news.jpg" %}{% endif %}');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 80px 20px;
+    text-align: center;
+}
+</style>
+{% endblock %}
