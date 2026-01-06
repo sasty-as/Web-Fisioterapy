@@ -58,7 +58,7 @@
                 </a>
             </div>
             <div class="col-lg-4 text-center">
-                <img src="{% static 'images/fisioterapi-icon.png' %}" alt="Fisioterapi" class="img-fluid" style="max-height: 300px;">
+                    <img src="{% static 'images/image profil.jpg' %}" alt="Logo" class="img-fluid" style="max-height: 300px;">
             </div>
         </div>
     </div>
@@ -177,7 +177,7 @@
                                 {{ berita.tanggal_publish|date:"d M Y" }}
                             </span>
                             <h5 class="card-title">{{ berita.judul }}</h5>
-                            <p class="card-text">{{ berita.isi_berita|truncatechars:100 }}</p>
+                            <p class="card-text">{{ berita.judul|truncatechars:100 }}</p>
                         </div>
                         <div class="card-footer bg-transparent">
                             <a href="{{ berita.get_absolute_url }}" class="btn btn-sm btn-primary">

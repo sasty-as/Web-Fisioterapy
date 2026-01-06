@@ -25,6 +25,43 @@
     </div>
 </section>
 
+<!-- Tambahkan SEARCH SECTION di bawah Header Section -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <form method="get" class="row g-2">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <input type="text" name="q" class="form-control" 
+                                   placeholder="Cari berita..." value="{{ query|default:'' }}">
+                            <button class="btn btn-outline-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <select name="tahun" class="form-select" onchange="this.form.submit()">
+                            <option value="">Semua Tahun</option>
+                            {% for year in tahun_list %}
+                            <option value="{{ year }}" 
+                                    {% if tahun == year %}selected{% endif %}>
+                                {{ year }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="text-muted">
+                    {{ page_obj.paginator.count }} berita ditemukan
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Berita List -->
 <section class="py-5">
     <div class="container">

@@ -72,6 +72,10 @@
             {% endif %}
             
             <!-- Judul -->
+             
+
+
+
             <div class="mb-4">
                 <label for="{{ form.judul.id_for_label }}" class="form-label fw-bold">
                     {{ form.judul.label }} *
@@ -132,6 +136,22 @@
                 </div>
                 {% endif %}
                 <div class="form-text">{{ form.status.help_text }}</div>
+            </div>
+
+            <!-- Tambahkan setelah field status -->
+            <div class="mb-4">
+                <label for="{{ form.kategori.id_for_label }}" class="form-label fw-bold">
+                    {{ form.kategori.label }}
+                </label>
+                {{ form.kategori|add_class:"form-control" }}
+                {% if form.kategori.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.kategori.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="form-text">{{ form.kategori.help_text|default:"" }}</div>
             </div>
             
             <!-- Isi Berita -->

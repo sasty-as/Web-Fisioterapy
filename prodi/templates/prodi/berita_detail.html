@@ -5,17 +5,210 @@
 
 {% block extra_css %}
 <style>
-.news-header {
-    background: linear-gradient(
-        rgba(0, 0, 0, 0.7),
-        rgba(0, 0, 0, 0.7)
-    ),
-    url('{% if berita.gambar %}{{ berita.gambar.url }}{% else %}{% static "images/default-news.jpg" %}{% endif %}');
-    background-size: cover;
-    background-position: center;
-    color: white;
-    padding: 80px 20px;
-    text-align: center;
-}
+    .news-header {
+        background: linear-gradient(
+            rgba(0, 0, 0, 0.7),
+            rgba(0, 0, 0, 0.7)
+        ),
+        url('{% if berita.gambar %}{{ berita.gambar.url }}{% else %}{% static "images/default-news.jpg" %}{% endif %}');
+        background-size: cover;
+        background-position: center;
+        color: white;
+        padding: 100px 0 60px;
+        margin-top: 56px;
+    }
+    
+    .news-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+    
+    .news-meta {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
 </style>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<section class="news-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <!-- Status Badge -->
+                {% if berita.status == 'draft' %}
+                <span class="badge bg-warning mb-3">Draft</span>
+                {% endif %}
+                
+                <h1 class="display-5 fw-bold mb-3">{{ berita.judul }}</h1>
+                
+                <!-- Metadata -->
+                <div class="news-meta">
+                    <i class="far fa-calendar me-1"></i>
+                    {{ berita.tanggal_publish|date:"d F Y" }}
+                    &nbsp;&nbsp;
+                    <i class="fas fa-user me-1"></i>
+                    {{ berita.penulis.get_full_name|default:berita.penulis.username|default:"Admin" }}
+                    &nbsp;&nbsp;
+                    <i class="fas fa-eye me-1"></i>
+                    {{ berita.views_count }} dilihat
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Article Content -->
+            <div class="col-lg-8">
+                <article class="news-content">
+                    <!-- Featured Image -->
+                    {% if berita.gambar %}
+                    <div class="text-center mb-4">
+                        <img src="{{ berita.gambar.url }}" alt="{{ berita.judul }}" class="img-fluid rounded shadow">
+                        <p class="text-muted small mt-2">
+                            <i>Gambar ilustrasi berita</i>
+                        </p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Article Body -->
+                    <div class="article-body">
+                        {{ berita.isi_berita|linebreaks }}
+                    </div>
+                    
+                    <!-- Tags/Categories -->
+                    {% if berita.kategori %}
+                    <div class="mt-4">
+                        <span class="fw-bold me-2"><i class="fas fa-tag"></i> Kategori:</span>
+                        <span class="badge bg-secondary">{{ berita.kategori }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Admin Actions -->
+                    {% if user.is_authenticated and user.is_staff %}
+                    <div class="mt-5 pt-4 border-top">
+                        <h5 class="mb-3">Admin Actions:</h5>
+                        <div class="btn-group">
+                            <a href="{% url 'edit_berita' berita.id %}" class="btn btn-warning">
+                                <i class="fas fa-edit me-2"></i>Edit Berita
+                            </a>
+                            <a href="{% url 'hapus_berita' berita.id %}" class="btn btn-danger"
+                               onclick="return confirm('Hapus berita ini?')">
+                                <i class="fas fa-trash me-2"></i>Hapus
+                            </a>
+                            <a href="{% url 'admin:prodi_berita_change' berita.id %}" class="btn btn-secondary">
+                                <i class="fas fa-cog me-2"></i>Admin Panel
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </article>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related News -->
+                {% if berita_terkait %}
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-newspaper me-2"></i>Berita Terkait
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            {% for related in berita_terkait %}
+                            <li class="mb-3">
+                                <a href="{{ related.get_absolute_url }}" class="text-decoration-none">
+                                    <h6 class="mb-1">{{ related.judul }}</h6>
+                                    <small class="text-muted">
+                                        <i class="far fa-calendar me-1"></i>
+                                        {{ related.tanggal_publish|date:"d M Y" }}
+                                    </small>
+                                </a>
+                            </li>
+                            {% if not forloop.last %}<hr class="my-2">{% endif %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Share Buttons -->
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-share-alt me-2"></i>Bagikan
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="btn-group" role="group">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
+                               target="_blank" class="btn btn-outline-primary">
+                                <i class="fab fa-facebook"></i>
+                            </a>
+                            <a href="https://twitter.com/intent/tweet?text={{ berita.judul }}&url={{ request.build_absolute_uri }}"
+                               target="_blank" class="btn btn-outline-info">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="https://wa.me/?text={{ berita.judul }} {{ request.build_absolute_uri }}"
+                               target="_blank" class="btn btn-outline-success">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                            <button onclick="navigator.clipboard.writeText('{{ request.build_absolute_uri }}')"
+                                    class="btn btn-outline-secondary">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'berita_list' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Kembali ke Daftar Berita
+                    </a>
+                    <a href="{% url 'landing_page' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home me-2"></i>Kembali ke Beranda
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Increment views count when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // You could make an AJAX call here to increment views
+        // For now, we'll rely on server-side increment in the view
+    });
+    
+    // Copy URL functionality
+    document.querySelectorAll('.btn-outline-secondary').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const url = '{{ request.build_absolute_uri }}';
+            navigator.clipboard.writeText(url).then(() => {
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                }, 2000);
+            });
+        });
+    });
+</script>
 {% endblock %}
